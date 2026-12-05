@@ -181,13 +181,30 @@ fn normalize_origin(origin: &str) -> &str {
     origin.trim_end_matches('/')
 }
 
+/// Check if an origin points to the local machine (localhost or 127.0.0.1).
+/// Any port is accepted since local dev servers pick their own port.
+fn is_local_origin(origin: &str) -> bool {
+    let host_with_port = match origin.strip_prefix("http://") {
+        Some(rest) => rest,
+        None => match origin.strip_prefix("https://") {
+            Some(rest) => rest,
+            None => return false,
+        },
+    };
+    let host = match host_with_port.split_once(':') {
+        Some((host, _port)) => host,
+        None => host_with_port,
+    };
+    host == "localhost" || host == "127.0.0.1"
+}
+
 /// Check if an Origin is allowed for CORS.
 fn is_allowed_origin(origin: &str) -> bool {
     if origin.is_empty() {
         return false;
     }
     let norm = normalize_origin(origin);
-    ALLOWED_ORIGINS.contains(norm)
+    ALLOWED_ORIGINS.contains(norm) || is_local_origin(norm)
 }
 
 /// Build the response for a CORS preflight (OPTIONS) request, setting headers when allowed.
@@ -301,6 +318,27 @@ async fn fetch(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_is_allowed_origin() {
+        // Allowed production origins
+        assert!(is_allowed_origin("https://www.emeditor.com"));
+        assert!(is_allowed_origin("https://jp.emeditor.com"));
+
+        // Local development origins, with or without a port
+        assert!(is_allowed_origin("http://localhost"));
+        assert!(is_allowed_origin("http://localhost:4321"));
+        assert!(is_allowed_origin("http://127.0.0.1"));
+        assert!(is_allowed_origin("http://127.0.0.1:8080"));
+        assert!(is_allowed_origin("https://localhost:3000"));
+
+        // Origins that only look local
+        assert!(!is_allowed_origin(""));
+        assert!(!is_allowed_origin("http://localhost.example.com"));
+        assert!(!is_allowed_origin("http://127.0.0.1.example.com"));
+        assert!(!is_allowed_origin("https://evil-localhost.com"));
+        assert!(!is_allowed_origin("http://192.168.1.10:8080"));
+    }
 
     #[test]
     fn test_get_currency_and_price() {
