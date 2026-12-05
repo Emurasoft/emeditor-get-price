@@ -1,1 +1,1 @@
-npx wrangler deploy
+bunx wrangler deploy

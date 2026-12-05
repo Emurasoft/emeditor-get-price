@@ -1,6 +1,5 @@
 {
   "name": "emeditor-get-price",
-  "packageManager": "yarn@4.18.0",
   "dependencies": {
     "wrangler": "^4.123.0"
   }
