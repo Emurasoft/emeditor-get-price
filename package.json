@@ -1,6 +1,6 @@
 {
   "name": "emeditor-get-price",
   "dependencies": {
-    "wrangler": "^4.123.0"
+    "wrangler": "^4.169.0"
   }
 }
