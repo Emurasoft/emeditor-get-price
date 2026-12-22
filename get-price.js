@@ -32,6 +32,10 @@ async function getPrice() {
  * Instead of fetching inside, this function only outputs the given string.
  * Call getPrice() before invoking this function.
  *
+ * This script is shared by several pages (for example, the old and new Buy Now pages),
+ * and each page contains only the elements it needs. If the element is not on the page,
+ * this function does nothing.
+ *
  * @param {string} id - The id of the target DOM element.
  * @param {string} priceStr - The price string (or number) to display.
  * @returns {Promise<void>}
@@ -39,7 +43,6 @@ async function getPrice() {
 async function outputPrice(id, priceStr) {
     const el = document.getElementById(id);
     if (!el) {
-        console.error(`get-price: element with id ${id} not found`);
         return;
     }
 
