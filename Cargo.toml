@@ -18,6 +18,7 @@ serde = { version = "1.0", features = ["derive"] }
 [profile.release]
 lto = true
 codegen-units = 1
+trim-paths = "object"
 
 [package.metadata.wasm-pack.profile.release]
 wasm-opt = false
